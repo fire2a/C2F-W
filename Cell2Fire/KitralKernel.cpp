@@ -866,15 +866,25 @@ active_rate_of_spreadPL04(inputs* data, main_outs* at, weatherDF* wdf_ptr, argum
     fmc = 0.002712 * 60;  // factor de propagacion en m/min de PL04
     fch = (389.1624 + 14.3 * ch + 0.02 * pow(ch, 2.0))
           / (3.559 + 1.6615 * ch + 2.62392 * pow(ch, 2.0));  // es -14.3 segun el libro
-    fv = p1 * exp(-p2 * ws * 0.4) + p3;
+    fv = p1 * exp(-p2 * ws * 0.4) + p3;   // termino de viento PL04 a 40% WS (BEHAVE)
     // fp = 1.0 + 0.023322 * data->ps + 0.00013585 * pow(data->ps, 2.0);
-    if (ps == 0)
+    if (args->LegacyCrownRos)
     {
-        rospl04 = fmc * fch * (fv);
+        // DEPRECADO: PL04 con el efecto de pendiente sumado al termino de viento (fv+ps).
+        // Inconsistente con BEHAVE -la copa activa la gobierna el viento sobre el dosel, no
+        // la pendiente del terreno (Rothermel 1991, Scott & Reinhardt 2001)- y con la copa
+        // de S&B. ps = slope_effect es un FACTOR (=1 en terreno plano), por lo que esta rama
+        // ademas inflaba fv en ~1 incluso sin pendiente. Se conserva tras --legacy-crown-ros.
+        if (ps == 0)
+            rospl04 = fmc * fch * (fv);
+        else
+            rospl04 = fmc * fch * (fv + ps);
     }
     else
     {
-        rospl04 = fmc * fch * (fv + ps);
+        // BEHAVE: la copa activa NO incluye pendiente; solo el viento a 40% WS (ya en fv).
+        // Consistente con S&B rate_of_spread10 (FM10 con slope=0 y WAF crown=0.4).
+        rospl04 = fmc * fch * fv;
     }
     ros_active = args->ROS10Factor * rospl04;  // factor de copa activa (Scott & Reinhardt, def 3.34); checkActive aplica el criterio cbd*rac>=3
     // ros_final=3.34*rospl04

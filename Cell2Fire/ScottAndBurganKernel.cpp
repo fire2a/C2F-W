@@ -138,7 +138,8 @@ static inline double etaM_sb(double r){ if(r>1)r=1; return 1-2.59*r+5.11*r*r-3.5
 static void rothermel_s(int fmid,double m1,double m10,double m100,double mlh,double mlw,
                         double ws10m_kmh,double waz,double cover,double canHt_m,
                         double slope,double saz,
-                        double* rosOut,double* flOut,double* razOut,double* effWind10mOut){
+                        double* rosOut,double* flOut,double* razOut,double* effWind10mOut,
+                        double wafOverride){   // wafOverride>0: fuerza ese WAF (p.ej. 0.4 crown, Rothermel 1991)
     *rosOut=0; *flOut=0;
     auto it=sbTable().find(fmid); if(it==sbTable().end()) return;
     const FuelSB& fm=it->second;
@@ -190,6 +191,7 @@ static void rothermel_s(int fmid,double m1,double m10,double m100,double mlh,dou
     else
         waf = 0.555 / (sqrt(crownFrac * canHt_ft) * log((20.0 + 0.36 * canHt_ft) / (0.13 * canHt_ft)));  // sheltered
     if (waf < 0.0) waf = 0.0; if (waf > 1.0) waf = 1.0;
+    if (wafOverride > 0.0) waf = wafOverride;        // crown: WAF fijo de Rothermel 1991 (0.4)
     double U = (ws10m_kmh / 1.15) * waf * KMH2FT;   // 10-m wind -> 20ft -> midflame -> ft/min
     double phiw=U>0?C*pow(U,B)*pow(rpr,-E):0.0, phis=5.275*pow(beta,-0.3)*slope*slope;
     double R0ft=IR*xi/hsink;                       // ROS sin viento ni pendiente
@@ -363,22 +365,40 @@ fire_type(inputs* data, main_outs* at)
     return crownFire;
 }
 
-// TODO: citation needed
+// ROS de fuego de copa activo (Rothermel 1991): ROS_active = 3.34 * ROS_FM10,
+// con el viento midflame = 0.4 * viento (WAF de crown fire de BehavePlus/FARSITE).
+// Por defecto se calcula el FM10 REAL con el motor de Rothermel (rothermel_s, modelo 10
+// de Anderson/Scott&Burgan, ya presente en sbTable). La bandera --legacy-crown-ros
+// restituye el ajuste racional historico 1/(p1 e^{-p2 U}+p3) (DEPRECADO).
 float
-rate_of_spread10(inputs* data, arguments* args, float ws)
+rate_of_spread10_legacy(inputs* data, arguments* args, float ws)   // DEPRECADO (fit sin cita)
 {
-    const float p1 = 0.2802;
-    const float p2 = 0.07786;
-    const float p3 = 0.01123;
-    float ros10 = 1. / (p1 * exp(-p2 * ws * 0.4) + p3);
+    const float p1 = 0.2802f, p2 = 0.07786f, p3 = 0.01123f;
+    float ros10 = 1.f / (p1 * exp(-p2 * ws * 0.4f) + p3);
+    return args->ROS10Factor * ros10 + args->CCFFactor * data->ccf + args->CBDFactor * data->cbd;
+}
 
-    float ROS10Factor = args->ROS10Factor;
-    float CCFFactor = args->CCFFactor;
-    float CBDFactor = args->CBDFactor;
-    float ccf = data->ccf;
-    float cbd = data->cbd;
-    float ros = ROS10Factor * ros10 + CCFFactor * ccf + CBDFactor * cbd;
-    return (ros);
+float
+rate_of_spread10(inputs* data, arguments* args, weatherDF* wdf)
+{
+    if (args->LegacyCrownRos)
+        return rate_of_spread10_legacy(data, args, wdf->ws);
+
+    // ROS de copa activa a la BEHAVE/BehavePlus (Rothermel 1991, Scott & Reinhardt 2001):
+    // R_active = 3.34 * R(FM10), con R(FM10) = modelo de Rothermel 1972 para el combustible
+    // estandar 10 (timber litter + understory) evaluado con las MISMAS condiciones del sitio
+    // -humedad real de los combustibles muertos/vivos y viento- pero con el viento a 10 m
+    // reducido a midflame por un WAF fijo = 0.4 (crown fire WAF) y SIN efecto de pendiente
+    // (la copa activa la gobierna el viento sobre el dosel). El factor 3.34 se aplica via
+    // ROS10Factor (default 3.34). Reemplaza el ajuste racional historico (--legacy-crown-ros).
+    const int FM10 = 10;
+    double ros=0, fl=0, raz=0, effw=0;
+    rothermel_s(FM10, wdf->m1h, wdf->m10h, wdf->m100h, wdf->mlh, wdf->mlw,
+                wdf->ws, wdf->waz, 0.0 /*cover*/,
+                0.0 /*canHt*/, 0.0 /*slope*/, data->saz,
+                &ros, &fl, &raz, &effw, 0.4 /*WAF crown Rothermel 1991*/);
+    float ros_fm10 = (float)ros;   // rothermel_s devuelve ROS en m/min
+    return args->ROS10Factor * ros_fm10 + args->CCFFactor * data->ccf + args->CBDFactor * data->cbd;
 }
 
 // TODO: citation needed
@@ -585,7 +605,7 @@ calculate_s(inputs* data,
         rothermel_s(data->nftype, _m1, _m10, _m100,
                     wdf_ptr->mlh, wdf_ptr->mlw, wdf_ptr->ws, wdf_ptr->waz, _cover,
                     data->tree_height, data->ps / 100.0, data->saz,
-                    &_ros, &_fl, &_raz, &_effw);
+                    &_ros, &_fl, &_raz, &_effw, -1.0);  // superficie: WAF normal (fuel bed)
         at->rss = _ros * (_ros >= 0);
         at->raz = _raz;            // dir. de máximo avance (viento+pendiente, FARSITE)
         _rothermel_fl = _fl;
@@ -625,7 +645,7 @@ calculate_s(inputs* data,
     {
         if (activeCrown)
         {
-            at->ros_active = rate_of_spread10(data, args, wdf_ptr->ws);
+            at->ros_active = rate_of_spread10(data, args, wdf_ptr);
             if (!checkActive(data, at))
             {
                 activeCrown = false;
@@ -649,7 +669,7 @@ calculate_s(inputs* data,
     // If we have Crown fire, update the ROSs
     if (crownFire)
     {
-        at->ros_active = rate_of_spread10(data, args, wdf_ptr->ws);
+        at->ros_active = rate_of_spread10(data, args, wdf_ptr);
         at->cfb = crownfractionburn(data, at);
 
         hptr->ros = final_rate_of_spread10(data, at);
@@ -761,7 +781,7 @@ determine_destiny_metrics_s(inputs* data, fuel_coefs* ptr, arguments* args, main
         rothermel_s(data->nftype, wdf_ptr->m1h, wdf_ptr->m10h, wdf_ptr->m100h,
                     wdf_ptr->mlh, wdf_ptr->mlw, wdf_ptr->ws, wdf_ptr->waz, _cover,
                     data->tree_height, data->ps / 100.0, data->saz,
-                    &_r, &_f, &_z, &_e);
+                    &_r, &_f, &_z, &_e, -1.0);  // superficie: WAF normal (fuel bed)
         metrics->fl = _f;
     }
     // Step 9: Byram Intensity

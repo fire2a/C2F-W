@@ -38,6 +38,9 @@ struct arguments
     bool StaticGraph = false;        // --static-graph: ademas, emite el ROS DIRECCIONAL por arista
                                      // (ROS de i hacia cada vecino j via la elipse de fuego) como
                                      // grafo ponderado i,j,ros,tiempo -> insumo para rutas de fuego minimas.
+    bool LegacyCrownRos = false;     // --legacy-crown-ros: ROS de copa activa con el ajuste racional
+                                     // historico (p1,p2,p3) en vez del FM10 real de Rothermel (BEHAVE,
+                                     // Rothermel 1991). Por defecto se usa el FM10 real.
     bool ActiveFrontFull = false;    // --active-front-full: enciende TODAS las celdas combustibles
                                      // como frente activo simultaneo y corre un unico paso de tiempo
                                      // (foto del frente completo en t fijo). Reutiliza la maquinaria

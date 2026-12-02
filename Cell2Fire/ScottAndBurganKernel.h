@@ -42,7 +42,7 @@ float byram_intensity(inputs* data, fuel_coefs* ptr);
 bool fire_type(inputs* data, fuel_coefs* ptr);
 
 // CROS adjustements
-float rate_of_spread10(inputs* data, arguments* args, float ws);
+float rate_of_spread10(inputs* data, arguments* args, weatherDF* wdf);
 
 bool checkActive(inputs* data, main_outs* at);
 float crownfractionburn(inputs* data, main_outs* at);
