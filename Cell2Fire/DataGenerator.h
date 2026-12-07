@@ -27,24 +27,32 @@ bool fileExists(const std::string& filename);
 
 void DataGrids(const std::string& filename, std::vector<float>& data, int nCells);
 
-std::vector<std::vector<std::unique_ptr<std::string>>> GenerateDat(const std::vector<std::string>& GFuelType,
-                                                                   const std::vector<int>& GFuelTypeN,
-                                                                   const std::vector<float>& Elevation,
-                                                                   const std::vector<float>& PS,
-                                                                   const std::vector<float>& SAZ,
-                                                                   const std::vector<float>& Curing,
-                                                                   const std::vector<float>& CBD,
-                                                                   const std::vector<float>& CBH,
-                                                                   const std::vector<float>& CCF,
-                                                                   const std::vector<float>& ProbMap,
-                                                                   const std::vector<float>& FMC,
-                                                                   const std::vector<float>& TreeHeight,
+// Paisaje cargado en memoria (rasters + tipos de combustible por celda), ~decenas de MB.
+// Lo llena GenDataFile y lo consume el constructor de Cell2Fire con --skip-data para
+// generar los registros por celda directamente, sin materializar la tabla de texto
+// (ni Data.csv en disco ni los cientos de MB de strings): streaming raster -> struct.
+struct LandscapeData
+{
+    std::vector<std::string> GFuelType;
+    std::vector<int> GFuelTypeN;
+    std::vector<float> Elevation, PS, SAZ, Curing, CBD, CBH, CCF, ProbMap, FMC, TreeHeight;
+    bool valid = false;
+};
+extern LandscapeData g_landscape;
 
+std::vector<std::vector<std::unique_ptr<std::string>>> GenerateDat(const LandscapeData& L,
                                                                    const std::string& InFolder);
 
 void writeDataToFile(const std::vector<std::vector<std::unique_ptr<std::string>>>& dataGrids,
                      const std::string& InFolder);
 
-void GenDataFile(const std::string& InFolder, const std::string& Simulator);
+// Genera la fila (25 campos string) de la celda i, EXACTAMENTE como GenerateDat/Data.csv.
+// Reutilizada por GenerateDat (escritura) y por el llenado en memoria (--skip-data),
+// de modo que ambos caminos producen registros byte-identicos.
+void genDatRow(std::size_t i, const LandscapeData& L, std::vector<std::string>& out);
+
+// writeData=false (--skip-data): no escribe Data.csv; solo deja g_landscape en memoria.
+// writeData=true (por defecto): escribe Data.csv como siempre.
+void GenDataFile(const std::string& InFolder, const std::string& Simulator, bool writeData);
 
 #endif

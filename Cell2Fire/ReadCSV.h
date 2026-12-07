@@ -15,6 +15,10 @@
 #include <unordered_set>
 #include <vector>
 
+// Parsea una fila (25 campos string como Data.csv) a un registro `inputs`. Compartida por
+// CSVReader::parseDF (lectura de Data.csv) y por el llenado en memoria (--skip-data).
+void parseDataRow(inputs* d, std::vector<std::string>& row, arguments* args_ptr);
+
 /*
  *   Forest structure
  */

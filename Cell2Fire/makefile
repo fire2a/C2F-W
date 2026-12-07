@@ -191,7 +191,9 @@ ifeq ($(UNAME_S),Darwin)
 endif
 
 # ---------- Ensamblado final ----------
-CXXFLAGS = $(ARCHFLAG) $(PICFLAG) $(COMMON) $(OMPC) $(INCS) -O3
+# -MMD -MP: genera un .d por objeto con sus dependencias de headers (ver -include abajo),
+# para que make recompile todo .cpp afectado al editar un .h (evita rebuild parcial -> ODR).
+CXXFLAGS = $(ARCHFLAG) $(PICFLAG) $(COMMON) $(OMPC) $(INCS) -O3 -MMD -MP
 LDFLAGS  = $(ARCHFLAG) $(PICFLAG) $(COMMON) $(STATICFLAGS) $(OMPL) $(LIBS)
 
 # Deteccion de Catch2 v3. Se enlaza a un archivo temporal y no a /dev/null: en MSYS2 el
@@ -212,6 +214,10 @@ $(TARGET): $(OBJS)
 
 %.o: %.cpp
 	$(CXX) $(CXXFLAGS) -c $< -o $@
+
+# Dependencias de headers autogeneradas por -MMD (archivos .d). El guion inicial
+# evita error si aun no existen (primer build). Asi editar un .h recompila sus dependientes.
+-include $(OBJS:.o=.d)
 
 tests: $(TEST_TARGET)
 	./$(TEST_TARGET)

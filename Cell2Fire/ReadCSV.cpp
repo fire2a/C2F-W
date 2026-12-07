@@ -277,176 +277,80 @@ CSVReader::printData(std::vector<std::vector<std::string>>& DF)
  * @param args_ptr array of inputted command line arguments
  * @param NCells number of cells
  */
+// Parsea una fila (25 campos string, indices 0..24 como Data.csv) a un registro `inputs`.
+// Extraido de parseDF para reutilizarlo en el llenado en memoria (--skip-data), de modo
+// que leer Data.csv y generar en memoria produzcan EXACTAMENTE el mismo registro.
+void
+parseDataRow(inputs* d, std::vector<std::string>& row, arguments* args_ptr)
+{
+    float cur, elev, ws, waz, saz, cbd, cbh, ccf, ps, lat, lon, ffmc, bui, gfl, tree_height;
+    int nftype, FMC, jd, jd_min, pc, pdf, time, pattern;
+    const char* faux;
+    std::string::size_type sz;
+
+    faux = row[0].append(" ").c_str();
+
+    if (row[3].compare("") == 0) elev = 0; else elev = std::stof(row[3], &sz);
+    if (row[4].compare("") == 0) ws = 0; else ws = std::stof(row[4], &sz);
+    if (row[5].compare("") == 0)
+        waz = 0;
+    else
+        waz = std::stoi(row[5], &sz) + 180.;
+    if (waz >= 360) waz = waz - 360;
+    if (row[6].compare("") == 0) ps = 0; else ps = std::stof(row[6], &sz);
+    if (row[7].compare("") == 0) saz = 0; else saz = std::stof(row[7], &sz);
+    if (row[8].compare("") == 0) cur = 0; else cur = std::stof(row[8], &sz);
+    if (row[9].compare("") == 0) cbd = -9999; else cbd = std::stof(row[9], &sz);
+    if (row[10].compare("") == 0) cbh = -9999; else cbh = std::stof(row[10], &sz);
+    if (row[11].compare("") == 0) ccf = 0; else ccf = std::stof(row[11], &sz);
+    if (row[12].compare("") == 0) nftype = 0; else nftype = std::stoi(row[12], &sz);
+    if (row[13].compare("") == 0) FMC = args_ptr->FMC; else FMC = std::stoi(row[13], &sz);
+    // row[14] = probability (ver parsePROB / probabilidad de ignicion)
+    if (row[15].compare("") == 0) jd = 0; else jd = std::stoi(row[15], &sz);
+    if (row[16].compare("") == 0) jd_min = 0; else jd_min = std::stoi(row[16], &sz);
+    if (row[17].compare("") == 0) pc = 0; else pc = std::stoi(row[17], &sz);
+    if (row[18].compare("") == 0) pdf = 0; else pdf = std::stoi(row[18], &sz);
+    if (row[19].compare("") == 0) time = 0; else time = std::stoi(row[19], &sz);
+    if (row[1].compare("") == 0) lat = 0; else lat = std::stof(row[1], &sz);
+    if (row[2].compare("") == 0) lon = 0; else lon = std::stof(row[2], &sz);
+    if (row[20].compare("") == 0) ffmc = 0; else ffmc = std::stof(row[20], &sz);
+    if (row[21].compare("") == 0) bui = 0; else bui = std::stof(row[21], &sz);
+    if (row[22].compare("") == 0) gfl = 0; else gfl = std::stof(row[22], &sz);
+    if (row[23].compare("") == 0) pattern = 0; else pattern = 1;
+    if (row[24].compare("") == 0) tree_height = -9999; else tree_height = std::stof(row[24], &sz);
+
+    strncpy(d->fueltype, faux, 4);
+    d->elev = elev;
+    d->ws = ws;
+    d->waz = waz;
+    d->ps = ps;
+    d->saz = saz;
+    d->cur = cur;
+    d->cbd = cbd;
+    d->cbh = cbh;
+    d->ccf = ccf;
+    d->nftype = nftype;
+    d->FMC = FMC;
+    d->jd = jd;
+    d->jd_min = jd_min;
+    d->pc = pc;
+    d->pdf = pdf;
+    d->time = time;
+    d->lat = lat;
+    d->lon = lon;
+    d->ffmc = ffmc;
+    d->bui = bui;
+    d->gfl = gfl;
+    d->pattern = pattern;
+    d->tree_height = tree_height;
+}
+
 void
 CSVReader::parseDF(inputs* df_ptr, std::vector<std::vector<std::string>>& DF, arguments* args_ptr, int NCells)
 {
-    int i;
-
-    // Floats
-    float cur, elev, ws, waz, saz, cbd, cbh, ccf, ps, lat, lon, ffmc, bui, gfl, tree_height;
-
-    // Integers
-    int nftype, FMC, jd, jd_min, pc, pdf, time, pattern;
-
-    // CChar
-    const char* faux;
-    std::string::size_type sz;  // alias of size_t
-
-    // Loop over cells (populating per row)
-    for (i = 1; i <= NCells; i++)
-    {
-        // printf("Populating DF for cell %d\n", i);
-
-        faux = DF[i][0].append(" ").c_str();
-
-        if (DF[i][3].compare("") == 0)
-            elev = 0;
-        else
-            elev = std::stof(DF[i][3], &sz);
-
-        if (DF[i][4].compare("") == 0)
-            ws = 0;
-        else
-            ws = std::stof(DF[i][4], &sz);
-
-        if (DF[i][5].compare("") == 0)
-            waz = 0;
-        else
-            waz = std::stoi(DF[i][5], &sz) + 180.;  // + 2*90;  // CHECK!!!!
-        if (waz >= 360)
-            waz = waz - 360;
-
-        if (DF[i][6].compare("") == 0)
-            ps = 0;
-        else
-            ps = std::stof(DF[i][6], &sz);
-
-        if (DF[i][7].compare("") == 0)
-            saz = 0;
-        else
-            saz = std::stof(DF[i][7], &sz);
-
-        if (DF[i][8].compare("") == 0)
-            cur = 0;
-        else
-            cur = std::stof(DF[i][8], &sz);
-
-        if (DF[i][9].compare("") == 0)
-            cbd = -9999;
-        else
-            cbd = std::stof(DF[i][9], &sz);
-
-        if (DF[i][10].compare("") == 0)
-            cbh = -9999;
-        else
-            cbh = std::stof(DF[i][10], &sz);
-
-        if (DF[i][11].compare("") == 0)
-            ccf = 0;
-        else
-            ccf = std::stof(DF[i][11], &sz);
-
-        if (DF[i][12].compare("") == 0)
-            nftype = 0;
-        else
-            nftype = std::stoi(DF[i][12], &sz);
-
-        if (DF[i][13].compare("") == 0)
-            FMC = args_ptr->FMC;
-        else
-            FMC = std::stoi(DF[i][13], &sz);
-
-        // DF[i][14] stores probability
-
-        if (DF[i][15].compare("") == 0)
-            jd = 0;
-        else
-            jd = std::stoi(DF[i][15], &sz);
-
-        if (DF[i][16].compare("") == 0)
-            jd_min = 0;
-        else
-            jd_min = std::stoi(DF[i][16], &sz);
-
-        if (DF[i][17].compare("") == 0)
-            pc = 0;
-        else
-            pc = std::stoi(DF[i][17], &sz);
-
-        if (DF[i][18].compare("") == 0)
-            pdf = 0;
-        else
-            pdf = std::stoi(DF[i][18], &sz);
-
-        if (DF[i][19].compare("") == 0)
-            time = 0;
-        else
-            time = std::stoi(DF[i][19], &sz);
-
-        if (DF[i][1].compare("") == 0)
-            lat = 0;
-        else
-            lat = std::stof(DF[i][1], &sz);
-
-        if (DF[i][2].compare("") == 0)
-            lon = 0;
-        else
-            lon = std::stof(DF[i][2], &sz);
-
-        if (DF[i][20].compare("") == 0)
-            ffmc = 0;
-        else
-            ffmc = std::stof(DF[i][20], &sz);
-
-        if (DF[i][21].compare("") == 0)
-            bui = 0;
-        else
-            bui = std::stof(DF[i][21], &sz);
-
-        if (DF[i][22].compare("") == 0)
-            gfl = 0;
-        else
-            gfl = std::stof(DF[i][22], &sz);
-
-        if (DF[i][23].compare("") == 0)
-            pattern = 0;
-        else
-            pattern = 1;  // std::stoi (DF[i][18], &sz);
-
-        if (DF[i][24].compare("") == 0)
-            tree_height = -9999;
-        else
-            tree_height = std::stof(DF[i][24], &sz);
-
-        // Set values
-        strncpy(df_ptr->fueltype, faux, 4);
-        df_ptr->elev = elev;
-        df_ptr->ws = ws;
-        df_ptr->waz = waz;
-        df_ptr->ps = ps;
-        df_ptr->saz = saz;
-        df_ptr->cur = cur;
-        df_ptr->cbd = cbd;
-        df_ptr->cbh = cbh;
-        df_ptr->ccf = ccf;
-        df_ptr->nftype = nftype;
-        df_ptr->FMC = FMC;
-        df_ptr->jd = jd;
-        df_ptr->jd_min = jd_min;
-        df_ptr->pc = pc;
-        df_ptr->pdf = pdf;
-        df_ptr->time = time;
-        df_ptr->lat = lat;
-        df_ptr->lon = lon;
-        df_ptr->ffmc = ffmc;
-        df_ptr->bui = bui;
-        df_ptr->gfl = gfl;
-        df_ptr->pattern = pattern;
-        df_ptr->tree_height = tree_height;
-
-        // Next pointer
-        df_ptr++;
-    }
+    // DF[0] es el header; las celdas van en DF[1..NCells].
+    for (int i = 1; i <= NCells; i++)
+        parseDataRow(df_ptr + (i - 1), DF[i], args_ptr);
 }
 
 /**

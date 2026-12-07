@@ -294,22 +294,33 @@ Cell2Fire::Cell2Fire(arguments _args) : CSVForest(_args.InFolder + "fuels", " ")
     std::string sep = ",";
     CSVReader CSVParser(filename, sep);
 
-    // Populate DF
-    std::vector<std::vector<std::string>> DF = CSVParser.getData(filename);
-    std::cout << "Forest DataFrame from instance " << filename << std::endl;
-    // DEBUGCSVParser.printData(DF);
     std::cout << "Number of cells: " << this->nCells << std::endl;
     df = new inputs[this->nCells];
+    df_ptr = &df[0];  // referencia al primer elemento de df
+    this->ignProb = std::vector<float>(this->nCells, 1);
 
-    // Create empty df with size of NCells
-    df_ptr = &df[0];  // access reference for the first element of df
-
-    // Populate the df [nCells] objects
-    CSVParser.parseDF(df_ptr,
-                      DF,
-                      this->args_ptr,
-                      this->nCells);  // iterates from the first element of df, using DF,
-                                      // args_ptr and the number of cells
+    // Poblar los registros por celda.
+    std::vector<std::vector<std::string>> DF;  // solo en modo por defecto (lectura de Data.csv)
+    if (this->args.SkipData)
+    {
+        // --skip-data: llena los registros DIRECTAMENTE desde g_landscape (rasters en memoria),
+        // celda por celda, sin materializar la tabla de texto ni Data.csv. Esto baja la RAM:
+        // nunca coexisten los cientos de MB de strings con los structs del motor.
+        std::cout << "Forest en memoria directo (--skip-data): " << this->nCells << " celdas" << std::endl;
+        std::vector<std::string> row;
+        for (int i = 0; i < this->nCells; ++i)
+        {
+            genDatRow(static_cast<std::size_t>(i), g_landscape, row);
+            parseDataRow(&df[i], row, this->args_ptr);  // mismo parseo que Data.csv
+            this->ignProb[i] = (row[14].compare("") == 0) ? 1.0f : std::stof(row[14]);
+        }
+    }
+    else
+    {
+        DF = CSVParser.getData(filename);
+        std::cout << "Forest DataFrame from instance " << filename << std::endl;
+        CSVParser.parseDF(df_ptr, DF, this->args_ptr, this->nCells);  // poblar df desde DF
+    }
 
     // Initialize and populate relevant vectors
     this->fTypeCells = std::vector<int>(this->nCells, 1);
@@ -326,8 +337,10 @@ Cell2Fire::Cell2Fire(arguments _args) : CSVForest(_args.InFolder + "fuels", " ")
     this->crownFlameLengths = std::vector<float>(this->nCells, 0);
     this->maxFlameLengths = std::vector<float>(this->nCells, 0);
 
-    this->ignProb = std::vector<float>(this->nCells, 1);
-    CSVParser.parsePROB(this->ignProb, DF, this->nCells);
+    // En modo por defecto la probabilidad de ignicion sale del DF; en --skip-data ya quedo
+    // llena en el bucle de arriba (desde g_landscape.ProbMap, mismo parseo).
+    if (!this->args.SkipData)
+        CSVParser.parsePROB(this->ignProb, DF, this->nCells);
 
     // Non burnable types: populate relevant fields such as status and ftype
     std::string NoFuel = "NF ";
@@ -3212,7 +3225,7 @@ main(int argc, char* argv[])
     arguments args;
     arguments* args_ptr = &args;
     parseArgs(argc, argv, args_ptr);
-    GenDataFile(args.InFolder, args.Simulator);
+    GenDataFile(args.InFolder, args.Simulator, !args.SkipData);  // --skip-data: no escribe Data.csv
     int ep = 0;
     // Episodes loop (episode = replication)
     // CP: Modified to account the case when no ignition occurs and no grids are
