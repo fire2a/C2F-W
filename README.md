@@ -10,7 +10,7 @@
 A big-scale, grid, forest fire simulator; parallel and fast (c++) nevertheless with a friendly graphical user interface
 for QGIS.
 
-> **C2F-W v3.0** — dynamic engine only, with BEHAVE-aligned crown-fire physics and a `--skip-data` memory optimization. See [Scientific highlights](#scientific-highlights-2026).
+> **C2F-W v2.0** — dynamic engine only, with BEHAVE-aligned crown-fire physics and a `--skip-data` memory optimization. See [Scientific highlights](#scientific-highlights-2026).
 
 _Originally forked from [Cell2Fire](https://github.com/cell2fire/Cell2Fire), thanks to the work of Cristobal Pais, Jaime
 Carrasco, David Martell, [David L. Woodruff](https://github.com/DLWoodruff), Andres Weintraub, et al._

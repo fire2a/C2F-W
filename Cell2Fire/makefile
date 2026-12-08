@@ -51,7 +51,7 @@ TEST_FILES = $(TEST_DIR)/*.cpp KitralKernel.cpp FuelModelUtils.cpp
 # ---------- Version ----------
 # Se deriva del tag de git si existe; si no, cae al default. Se puede forzar:
 #   make VERSION=v2.0.1
-VERSION ?= $(shell git describe --tags --dirty 2>/dev/null || echo v3.0.0)
+VERSION ?= $(shell git describe --tags --dirty 2>/dev/null || echo v2.0.0)
 
 # ---------- Flags comunes ----------
 # _USE_MATH_DEFINES: sin esto M_PI no existe en MinGW ni MSVC (no es estandar C++)
