@@ -27,7 +27,7 @@ Andrés Weintraub, [David L. Woodruff](https://github.com/DLWoodruff), et al. Se
 
 ## Fire models
 
-C2F-W simulates fire spread under four fuel / behaviour models:
+C2F-W simulates fire spread under four fire behaviour prediction systems (or kernels):
 
 * **Scott & Burgan** (US standard fuel models) — `--sim S` · formerly [C2F+S&B](https://github.com/fire2a/C2FSB)
 * **KITRAL** (Chile) — `--sim K` · formerly [C2F+K](https://github.com/fire2a/C2FK)
