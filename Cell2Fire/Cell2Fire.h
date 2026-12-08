@@ -33,7 +33,7 @@ using namespace std;
 // Version: se puede inyectar desde el makefile con -DC2FW_VERSION_STR='"vX.Y.Z"'
 // (el makefile la deriva de `git describe` si hay tags, si no usa el default).
 #ifndef C2FW_VERSION_STR
-#define C2FW_VERSION_STR "v2.0.0"
+#define C2FW_VERSION_STR "v3.0.0"
 #endif
 string C2FW_VERSION = C2FW_VERSION_STR;
 string sim_log_filename = "ignition_and_weather_log.csv";

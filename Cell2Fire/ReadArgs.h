@@ -32,12 +32,6 @@ struct arguments
     std::string FchMode = "kitral";  // --fch-mode: kitral|emc|ffmc|isi
     std::string LbMode = "kitral";   // --lb-mode: kitral|sb
     bool FmcShading = false;         // --fmc-shading: acond. espacial humedad (sunny/shade)
-    bool SimStatic = false;          // --sim-static: modo estatico. Calcula metricas potenciales
-                                     // por celda para TODO el paisaje, una capa por fila de Weather.csv.
-                                     // No propaga fuego; hereda el kernel (S/K/C/P), fmc-shading y lookup.
-    bool StaticGraph = false;        // --static-graph: ademas, emite el ROS DIRECCIONAL por arista
-                                     // (ROS de i hacia cada vecino j via la elipse de fuego) como
-                                     // grafo ponderado i,j,ros,tiempo -> insumo para rutas de fuego minimas.
     bool LegacyCrownRos = false;     // --legacy-crown-ros: ROS de copa activa con el ajuste racional
                                      // historico (p1,p2,p3) en vez del FM10 real de Rothermel (BEHAVE,
                                      // Rothermel 1991). Por defecto se usa el FM10 real.

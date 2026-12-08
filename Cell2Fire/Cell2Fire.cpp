@@ -15,7 +15,6 @@ __maintainer__ = "Jaime Carrasco-Barra, Matilde Rivas, David Palacios"
 #include "FuelModelUtils.h"
 #include "Lightning.h"
 #include "ReadArgs.h"
-#include "StaticMode.h"
 #include "ReadCSV.h"
 #include "ReadShp.h"
 #include "Spotting.h"
@@ -2473,9 +2472,8 @@ Cell2Fire::computeFullFrontMetrics()
         d->ws = wptr->ws;
         d->waz = (int)wptr->waz;
 
-        // Cadena canonica completa (la misma que usa la propagacion y el modo
-        // --sim-static): calculate_s/k/fbp dan el ROS final por final_rate_of_spread10
-        // (combina superficie + copa via cfb). Asi ambos modos son identicos celda a celda.
+        // Cadena canonica completa (la misma que usa la propagacion): calculate_s/k/fbp
+        // dan el ROS final por final_rate_of_spread10 (combina superficie + copa via cfb).
         main_outs metrics = {};
         snd_outs sndstruct = {};
         fire_struc headstruct = {}, flankstruct = {}, backstruct = {};
@@ -3234,27 +3232,6 @@ main(int argc, char* argv[])
     int num_threads = args.nthreads;
     Cell2Fire Forest2(args);  // generate Forest object
 
-    // ----------------------- MODO ESTATICO (--sim-static) -----------------------
-    // Desvio ANTES del loop dinamico: calcula metricas potenciales por celda para
-    // todo el paisaje, una capa por fila de Weather.csv. No propaga fuego.
-    if (args.SimStatic)
-    {
-        // Breaching por arco: se pasa blockedArcs tal cual (clave from*nCells+to,
-        // valor ancho m). El modo estatico replica la logica del motor dinamico.
-        std::unordered_map<std::string, int> emptyLookup;
-        // KITRAL puebla sus tablas de combustible (fmcs, fls, hs) en setup_const();
-        // el desvio estatico se hace antes del punto donde el flujo normal la llama,
-        // asi que la invocamos aqui para que el kernel K disponga de sus tablas.
-        if (args.Simulator == "K")
-            setup_const();
-        int rc = runStaticMode(&args, df, (int)Forest2.nCells, Forest2.coefs,
-                               Forest2.rows, Forest2.cols, Forest2.cellSide,
-                               Forest2.perimeterCells,
-                               Forest2.xllcorner, Forest2.yllcorner,
-                               Forest2.WeatherData, Forest2.blockedArcs, emptyLookup);
-        return rc;
-    }
-    // ----------------------------------------------------------------------------
 
     std::vector<Cell2Fire> Forests(num_threads, Forest2);
     if (args.Simulator == "K")

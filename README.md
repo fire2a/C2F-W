@@ -10,6 +10,8 @@
 A big-scale, grid, forest fire simulator; parallel and fast (c++) nevertheless with a friendly graphical user interface
 for QGIS.
 
+> **C2F-W v3.0** — dynamic engine only, with BEHAVE-aligned crown-fire physics and a `--skip-data` memory optimization. See [Scientific highlights](#scientific-highlights-2026).
+
 _Originally forked from [Cell2Fire](https://github.com/cell2fire/Cell2Fire), thanks to the work of Cristobal Pais, Jaime
 Carrasco, David Martell, [David L. Woodruff](https://github.com/DLWoodruff), Andres Weintraub, et al._
 
@@ -24,6 +26,25 @@ information to simulate fire spread, i.e. fuel type, elevation and ignition prob
 parallel computation methods which allows users to run large-scale simulations in short periods of time; iii) the fires
 spread within each cell is assumed to be elliptical; and iv) it includes powerful statistical, graphical output, and
 spatial analysis features to facilitate the display and analysis of projected fire growth.
+
+## Scientific highlights (2026)
+
+This release aligns the fire-behavior physics with the reference systems and adds performance work:
+
+- **Active crown-fire rate of spread à la BEHAVE** (Rothermel 1991; Scott & Reinhardt 2001). The active crown ROS is
+  `3.34 x R(reference fuel)` evaluated with the site conditions, the 10 m wind reduced to midflame by a fixed 0.4 crown
+  WAF and **no slope effect**:
+  - *Scott & Burgan*: uses the **real Fuel Model 10** (Anderson 1982) through the Rothermel engine, replacing a previous
+    uncited rational fit.
+  - *KITRAL*: uses the **PL04** model (*Pinus radiata*) **without the slope term**, consistent with BehavePlus.
+  - The previous formulations are kept behind `--legacy-crown-ros`.
+- **Memory/disk optimization** `--skip-data`: builds the per-cell table directly in memory instead of writing/reading
+  `Data.csv`, cutting load-time RAM by ~2/3 and speeding start-up, with bit-identical results.
+- Barrier and management extensions documented in Carrasco-Barra et al. (2026): breaching (`--breach-factor`),
+  spotting (`--spot-factor`), rivers/roads/firebreaks as barriers, and silvicultural treatments.
+
+See the scientific formulation of every kernel in `docs/`.
+
 
 Installation, usage, specifications available by [reading the friendly manual here](https://fire2a.github.io/docs/).
 
@@ -143,3 +164,19 @@ sudo make install
 ```
 
 Other platform details at `.github/workflows/build-*.yml` and `makefile.*`
+
+
+# How to cite
+
+If you use this software, please cite the extensions paper and the original Cell2Fire model:
+
+> Carrasco-Barra, J., et al. (2026). *New extensions of Cell2Fire software for fire risk analysis and evaluation in
+> Chilean forests.* Environmental Modelling & Software, 203, 107009. https://doi.org/10.1016/j.envsoft.2025.107009
+
+> Pais, C., Carrasco, J., Martell, D.L., Weintraub, A., Woodruff, D.L. (2021). *Cell2Fire: A Cell-Based Forest Fire
+> Growth Model to Support Strategic Landscape Management Planning.* Frontiers in Forests and Global Change, 4, 692706.
+> https://doi.org/10.3389/ffgc.2021.692706
+
+# License
+
+Distributed under the **GNU General Public License v3.0** (see `LICENSE`).

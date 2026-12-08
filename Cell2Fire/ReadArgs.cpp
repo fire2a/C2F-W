@@ -89,8 +89,6 @@ parseArgs(int argc, char* argv[], arguments* args_ptr)
     { char* lm = getCmdOption(argv, argv + argc, "--lb-mode");
       if (lm) args_ptr->LbMode = std::string(lm); }
     args_ptr->FmcShading = cmdOptionExists(argv, argv + argc, "--fmc-shading");
-    args_ptr->SimStatic = cmdOptionExists(argv, argv + argc, "--sim-static");
-    args_ptr->StaticGraph = cmdOptionExists(argv, argv + argc, "--static-graph");
     args_ptr->LegacyCrownRos = cmdOptionExists(argv, argv + argc, "--legacy-crown-ros");
     args_ptr->SkipData = cmdOptionExists(argv, argv + argc, "--skip-data");
     { char* bf = getCmdOption(argv, argv + argc, "--breach-factor");
