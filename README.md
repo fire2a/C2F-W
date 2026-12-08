@@ -7,29 +7,41 @@
 [![release](https://github.com/fire2a/C2F-W/actions/workflows/release.yml/badge.svg)](https://github.com/fire2a/C2F-W/actions/workflows/release.yml)
 ![License](https://img.shields.io/github/license/fire2a/C2F-W.svg)
 
-A big-scale, grid, forest fire simulator; parallel and fast (c++) nevertheless with a friendly graphical user interface
-for QGIS.
+**A large-scale, fast, parallel (C++) cellular-automaton wildfire-spread simulator — with a friendly QGIS interface.**
 
-> **C2F-W v2.0** — dynamic engine only, with BEHAVE-aligned crown-fire physics and a `--skip-data` memory optimization. See [Scientific highlights](#scientific-highlights-2026).
+> **C2F-W v2.0** — dynamic engine only, with BEHAVE-aligned crown-fire physics, landscape barriers
+> (rivers / roads / firebreaks) with breaching and spotting, and a `--skip-data` memory optimization.
+> See [Scientific highlights](#scientific-highlights-2026).
 
-_Originally forked from [Cell2Fire](https://github.com/cell2fire/Cell2Fire), thanks to the work of Cristobal Pais, Jaime
-Carrasco, David Martell, [David L. Woodruff](https://github.com/DLWoodruff), Andres Weintraub, et al._
+<p align="center">
+  <img src="output/example-scar.png" alt="Cell2Fire-W: simulated fire, its scar and the growth propagation tree" width="640">
+</p>
 
-This fire spread simulator, supports 3 fire models:
+### Lead developer & maintainer
 
-* Kitral, formerly: [C2F+K](https://github.com/fire2a/C2FK)
-* Scott&Burgan, formerly [C2F+S&B](https://github.com/fire2a/C2FSB)
-* Canadian Forest Fire Behavior Prediction System, OG [Cell2Fire](https://github.com/cell2fire/Cell2Fire)
+**Cell2Fire-W (C2F-W) is developed and maintained by [Dr. Jaime Carrasco-Barra](https://github.com/jaimecarrasco)**
+— Universidad Tecnológica Metropolitana (UTEM) and Instituto Sistemas Complejos de Ingeniería (ISCI), Chile.
+C2F-W is the actively developed member of the Cell2Fire simulator family. It is built on the original
+[Cell2Fire](https://github.com/cell2fire/Cell2Fire) model by Cristóbal Pais, Jaime Carrasco, David L. Martell,
+Andrés Weintraub, [David L. Woodruff](https://github.com/DLWoodruff), et al. See [Authors](#authors--contributing).
 
-As Cell2Fire: i) the landscape is characterized as a grid, in which every cell has the same size, and the necessary
-information to simulate fire spread, i.e. fuel type, elevation and ignition probability, among others; ii) exploits
-parallel computation methods which allows users to run large-scale simulations in short periods of time; iii) the fires
-spread within each cell is assumed to be elliptical; and iv) it includes powerful statistical, graphical output, and
-spatial analysis features to facilitate the display and analysis of projected fire growth.
+## Fire models
+
+C2F-W simulates fire spread under four fuel / behaviour models:
+
+* **Scott & Burgan** (US standard fuel models) — `--sim S` · formerly [C2F+S&B](https://github.com/fire2a/C2FSB)
+* **KITRAL** (Chile) — `--sim K` · formerly [C2F+K](https://github.com/fire2a/C2FK)
+* **Canadian Forest Fire Behaviour Prediction (FBP)** — `--sim C` · original [Cell2Fire](https://github.com/cell2fire/Cell2Fire)
+* **Portugal** — `--sim P`
+
+As in Cell2Fire: i) the landscape is a grid where every cell has the same size and carries the information needed to
+simulate fire spread (fuel type, elevation, slope, ignition probability, among others); ii) parallel computation allows
+large-scale simulations in short times; iii) fire spread within each cell is assumed elliptical; and iv) it includes
+statistical, graphical and spatial-analysis features to display and analyse projected fire growth.
 
 ## Scientific highlights (2026)
 
-This release aligns the fire-behavior physics with the reference systems and adds performance work:
+This release aligns the fire-behaviour physics with the reference systems and adds performance work:
 
 - **Active crown-fire rate of spread à la BEHAVE** (Rothermel 1991; Scott & Reinhardt 2001). The active crown ROS is
   `3.34 x R(reference fuel)` evaluated with the site conditions, the 10 m wind reduced to midflame by a fixed 0.4 crown
@@ -38,28 +50,43 @@ This release aligns the fire-behavior physics with the reference systems and add
     uncited rational fit.
   - *KITRAL*: uses the **PL04** model (*Pinus radiata*) **without the slope term**, consistent with BehavePlus.
   - The previous formulations are kept behind `--legacy-crown-ros`.
+- **Landscape barriers and management** driven by vector layers: rivers / roads / firebreaks as barriers, with
+  probabilistic **breaching** (`--breach-factor`) and **spotting** (`--spot-factor`) so fire can cross them, plus
+  silvicultural **treatments** and solar/topographic moisture shading (`--fmc-shading`).
 - **Memory/disk optimization** `--skip-data`: builds the per-cell table directly in memory instead of writing/reading
-  `Data.csv`, cutting load-time RAM by ~2/3 and speeding start-up, with bit-identical results.
-- Barrier and management extensions documented in Carrasco-Barra et al. (2026): breaching (`--breach-factor`),
-  spotting (`--spot-factor`), rivers/roads/firebreaks as barriers, and silvicultural treatments.
+  `Data.csv`, cutting load-time RAM and speeding start-up, with bit-identical results.
 
-See the scientific formulation of every kernel in `docs/`.
+See the scientific formulation of every kernel in [`docs/`](docs/), and the paper
+[Carrasco-Barra et al. (2026)](https://doi.org/10.1016/j.envsoft.2025.107009).
 
+## Hands-on notebooks (Colab)
 
-Installation, usage, specifications available by [reading the friendly manual here](https://fire2a.github.io/docs/).
+Interactive, zero-install notebooks — each one builds the engine in the cloud, no local setup needed:
 
-[O leyendo el manual acá](https://fire2a.github.io/documentacion/)
+| Notebook | What it covers | Open |
+|---|---|---|
+| **Tutorial** | Guided tour: install, a single simulation, moisture scenarios, an interactive ignition map, burn-probability maps, and vector inputs & barriers. | [![Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/fire2a/C2F-W/blob/main/notebooks/Cell2Fire_Tutorial.ipynb) |
+| **Interactive demo** | Click a point on the map to ignite and watch the fire spread. | [![Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/fire2a/C2F-W/blob/main/notebooks/Cell2Fire_Interactive_Demo.ipynb) |
+| **Chile · Río Claro** | A real Chilean case (El Portillo, 2021): can the fire cross the river? Barrier vs breaching/spotting, validated against the observed scar (IoU). | [![Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/fire2a/C2F-W/blob/main/notebooks/Cell2Fire_Chile_RioClaro.ipynb) |
+| **Validation · Belgium** | Validation against real Belgian wildfires with the Jaccard / IoU index. | [![Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/fire2a/C2F-W/blob/main/notebooks/Cell2Fire_Validation_Belgium.ipynb) |
+
+See [`notebooks/`](notebooks/) for details.
+
+## Documentation
+
+Installation, usage and specifications are in the friendly manual:
+**[fire2a.github.io/docs](https://fire2a.github.io/docs/)** · [manual en español](https://fire2a.github.io/documentacion/)
 
 # Usage (TL;DR)
 
-- [Easy](https://fire2a.github.io/docs/docs/qgis-toolbox/README.html#usage-alternatives): Use through QGIS desktop
+- [Easy](https://fire2a.github.io/docs/docs/qgis-toolbox/README.html#usage-alternatives): use through the QGIS desktop
   application
-- [Moderate: CLI](#moderate-cli): Download a release or get the container
-- [Collaborative](##collaborative): Clone & [compile](https://fire2a.github.io/docs/docs/Cell2Fire/README.html)
+- [Moderate: CLI](#moderate-cli): download a release or get the container
+- [Collaborative](#collaborative): clone & [compile](https://fire2a.github.io/docs/docs/Cell2Fire/README.html)
 
 # Output examples
 
-## Previncat's Zone 60 (Catalonian Instance): forest and a simulated fire spread with its corresponding scar and growth propagation tree.
+## Previncat's Zone 60 (Catalonian instance): forest and a simulated fire spread with its corresponding scar and growth propagation tree.
 
 ![Example-Instance_Scar](output/example-scar.png)
 
@@ -103,7 +130,7 @@ Go to releases (right vertical tab bar):
 
 2. Jumpstart into downloading a prepared instance, choosing:
 
-    - Fuel model: `Kitral`, `Scott&Burgan`, or `FBP-Canada` (--sim <K|S|C>)
+    - Fuel model: `Kitral`, `Scott&Burgan`, `FBP-Canada`, or `Portugal` (--sim <K|S|C|P>)
     - Raster format: GeoTiff`.tif` or AIIGrid`.asc`
 
 3. Open a terminal, type the following:
@@ -118,7 +145,7 @@ export PATH=$PATH:/path/to/Cell2FireW/binar/Cell2Fire[.suffix]
 mkdir results 
 
 # run idea
-Cell2Fire[.exe|Debian.boookworm|...] --input-instance-folder </path/to/instance> --output-folder </path/to/empty/results> --sim <K|S|C> --nthreads 16 > log.txt
+Cell2Fire[.exe|Debian.boookworm|...] --input-instance-folder </path/to/instance> --output-folder </path/to/empty/results> --sim <K|S|C|P> --nthreads 16 > log.txt
 
 # example
 Cell2Fire --final-grid --output-messages --out-ros --sim S --nsims 2 --seed 123 --nthreads 3 --fmc 66 --scenario 2 --cros --weather rows --input-instance-folder /tmp/processing_cdcCGk/Vilopriu_2013 --output-folder /tmp/processing_cdcCGk/Vilopriu_2013/results | tee log.txt
@@ -165,6 +192,21 @@ sudo make install
 
 Other platform details at `.github/workflows/build-*.yml` and `makefile.*`
 
+## Authors & contributing
+
+**Cell2Fire-W is developed and maintained by Dr. Jaime Carrasco-Barra** (UTEM · ISCI, Chile), who leads the design and
+implementation of the C2F-W extensions: the KITRAL, Scott & Burgan and Portugal kernels, the BEHAVE-aligned crown-fire
+physics, the landscape barriers, the risk metrics and the QGIS-toolbox integration.
+
+**Project collaborators** include **José Ramón González-Olabarría** and **Jordi García-Gonzalo** (Forest Science and
+Technology Centre of Catalonia, CTFC, Spain), together with researchers at the University of Chile, UTEM and ISCI.
+
+C2F-W builds on the original **Cell2Fire** model by Cristóbal Pais, Jaime Carrasco, David L. Martell, Andrés Weintraub
+and David L. Woodruff (see [How to cite](#how-to-cite)), and on contributions from the Fire Advanced Analytics
+([fire2a](https://github.com/fire2a)) community.
+
+Contributions are welcome: fork the repository, create a feature branch, and open a pull request. For questions or
+collaboration, open an [issue](https://github.com/fire2a/C2F-W/issues).
 
 # How to cite
 
@@ -176,6 +218,54 @@ If you use this software, please cite the extensions paper and the original Cell
 > Pais, C., Carrasco, J., Martell, D.L., Weintraub, A., Woodruff, D.L. (2021). *Cell2Fire: A Cell-Based Forest Fire
 > Growth Model to Support Strategic Landscape Management Planning.* Frontiers in Forests and Global Change, 4, 692706.
 > https://doi.org/10.3389/ffgc.2021.692706
+
+# Selected applications & related work
+
+Cell2Fire / C2F-W has been used in a range of fire-management and landscape-planning studies:
+
+> González-Olabarría, J.R., Carrasco, J., Pais, C., Garcia-Gonzalo, J., Palacios-Meneses, D., Mahaluf-Recasens, R., &
+> Weintraub, A. (2023). *A fire spread simulator to support tactical management decisions for Mediterranean landscapes.*
+> Frontiers in Forests and Global Change, 6, 1071484. https://doi.org/10.3389/ffgc.2023.1071484
+
+> Ulloa-Fierro, F., Álvarez-Miranda, E., Salgado-Rojas, J., González-Olabarría, J.R., Garcia-Gonzalo, J.,
+> Matus-Olivares, C., & Carrasco-Barra, J. (2026). *A Bayesian-optimised network interdiction heuristic for firebreak
+> placement under stochastic wildfire spread.* Ecological Informatics, 104104. https://doi.org/10.1016/j.ecoinf.2026.104104
+
+> Carrasco-Barra, J., Gonzalez-Olabarria, J.R., Palacios, D., Mahaluf, R., Garcia-Gonzalo, J., & Weintraub, A. (2025).
+> *Multicriteria Firebreak Planning for Protecting Ecological and Cultural Values under Wildfire Risk: A Case Study in
+> Catalonia.* Environmental and Sustainability Indicators, 100956. https://doi.org/10.1016/j.indic.2025.100956
+
+> Murray, L., Castillo, T., de Diego, I.M., Weber, R., González, J.R., García-Gonzalo, J., & Carrasco-Barra, J. (2025).
+> *Deep reinforcement learning for optimal firebreak placement in forest fire prevention.* Applied Soft Computing,
+> 113043. https://doi.org/10.1016/j.asoc.2025.113043
+
+> Carrasco, J., Mahaluf, R., Lisón, F., Pais, C., Miranda, A., de la Barra, F., & Weintraub, A. (2023). *A firebreak
+> placement model for optimizing biodiversity protection at landscape scale.* Journal of Environmental Management, 342,
+> 118087. https://doi.org/10.1016/j.jenvman.2023.118087
+
+> Pais, C., Carrasco, J., Moudio, P.E., & Shen, Z.J.M. (2021). *Downstream protection value: Detecting critical zones for
+> effective fuel-treatment under wildfire risk.* Computers & Operations Research, 131, 105252.
+> https://doi.org/10.1016/j.cor.2021.105252
+
+> Carrasco, J., Pais, C., Soto, F., Palacios, D., Mahaluf, R., de la Barra, F., & Weintraub, A. (2023). *C2F K: An
+> Open-Source Wildfire Simulator Based on Cell2Fire and the Chilean KITRAL System.* SSRN 4384499.
+> https://dx.doi.org/10.2139/ssrn.4384499
+
+# Acknowledgements
+
+The development of Cell2Fire-W has been supported by:
+
+- **ANID / FONDEF IDEA** ID20i10137 — *Diseño de paisajes resistentes a incendios forestales integrando modelos de
+  simulación, optimización e inteligencia artificial* (2020–2023).
+- **ANID / FONDEF IT** IT23I0109 — *Escalamiento de un sistema para el diseño de paisajes resistentes a incendios
+  forestales* (2023–2025).
+- **ANID / FONDECYT Postdoctoral** — *Reinforcement Learning System to Design Fire-Resistant Landscapes.*
+- **EU Horizon 2020 — FIRE-RES** (2021–2025), *Preventing and fighting extreme wildfires with the integration and
+  demonstration of innovative means.*
+- **EU H2020-MSCA-RISE — DecisionES** (2021–2025) and **SUFORUN** (H2020-MSCA-RISE-2015).
+- **UTEM** — PFI 2026 (PFI26-01) and IDeA I+D & Creación 2023.
+- **Instituto Sistemas Complejos de Ingeniería (ISCI, ANID)** and the **Forest Science and Technology Centre of
+  Catalonia (CTFC)**, Spain.
 
 # License
 
