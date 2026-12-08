@@ -27,7 +27,7 @@ CATCH2_V3_LIBS := $(shell [ $(CATCH2_VERSION) -gt 2 ] && echo "-L$(CATCH2_PREFIX
 TEST_LDFLAGS = $(LDFLAGS) $(CATCH2_V3_LIBS)
 
 # Source files
-SRCS = Cell2Fire.cpp Cells.cpp FuelModelUtils.cpp ScottAndBurganKernel.cpp FuelModelPortugal.cpp KitralKernel.cpp CanadianFBPKernel.cpp Spotting.cpp ReadCSV.cpp ReadArgs.cpp Lightning.cpp WriteCSV.cpp DataGenerator.cpp
+SRCS = Cell2Fire.cpp Cells.cpp FuelModelUtils.cpp ScottAndBurganKernel.cpp KitralKernel.cpp CanadianFBPKernel.cpp Spotting.cpp ReadCSV.cpp ReadArgs.cpp Lightning.cpp WriteCSV.cpp DataGenerator.cpp
 
 # Object files
 OBJS = $(SRCS:.cpp=.o)
