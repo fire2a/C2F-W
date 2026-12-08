@@ -259,17 +259,23 @@ TEST_CASE_METHOD(NativeFuelFixture, "Test flame height changes with wind", "[fla
     REQUIRE(fl_50 > fl_100);
 }
 
-TEST_CASE_METHOD(NativeFuelFixture, "Active rate of spread changes with slope", "[active_rate_of_spreadPL04]")
+// BEHAVE: la copa activa NO depende de la pendiente (Rothermel 1991, Scott &
+// Reinhardt 2001). active_rate_of_spreadPL04 (por defecto) debe ser invariante a
+// test_outs->se (slope_effect). El comportamiento previo -ROS de copa creciente con
+// la pendiente- se conserva solo tras --legacy-crown-ros.
+TEST_CASE_METHOD(NativeFuelFixture, "Active rate of spread is independent of slope (BEHAVE)", "[active_rate_of_spreadPL04]")
 {
     wdf->ws = 20;
     wdf->tmp = 27;
     wdf->rh = 40;
     test_outs->se = 1;
-    REQUIRE_THAT(active_rate_of_spreadPL04(test_data, test_outs, wdf, test_args), WithinAbs(9.977, 0.001));
+    float ros_se1 = active_rate_of_spreadPL04(test_data, test_outs, wdf, test_args);
+    REQUIRE_THAT(ros_se1, WithinAbs(8.225, 0.001));
+    // cambiar la pendiente (se) no altera el ROS de copa activa
     test_outs->se = 0.5;
-    REQUIRE_THAT(active_rate_of_spreadPL04(test_data, test_outs, wdf, test_args), WithinAbs(9.101, 0.001));
+    REQUIRE_THAT(active_rate_of_spreadPL04(test_data, test_outs, wdf, test_args), WithinAbs(ros_se1, 0.001));
     test_outs->se = 1.8;
-    REQUIRE_THAT(active_rate_of_spreadPL04(test_data, test_outs, wdf, test_args), WithinAbs(11.378, 0.001));
+    REQUIRE_THAT(active_rate_of_spreadPL04(test_data, test_outs, wdf, test_args), WithinAbs(ros_se1, 0.001));
 }
 
 TEST_CASE_METHOD(NativeFuelFixture, "Active rate of spread changes with wind", "[active_rate_of_spreadPL04]")
@@ -278,11 +284,11 @@ TEST_CASE_METHOD(NativeFuelFixture, "Active rate of spread changes with wind", "
     wdf->tmp = 27;
     wdf->rh = 40;
     wdf->ws = 10;
-    REQUIRE_THAT(active_rate_of_spreadPL04(test_data, test_outs, wdf, test_args), WithinAbs(7.496, 0.001));
+    REQUIRE_THAT(active_rate_of_spreadPL04(test_data, test_outs, wdf, test_args), WithinAbs(5.219, 0.001));
     wdf->ws = 50;
-    REQUIRE_THAT(active_rate_of_spreadPL04(test_data, test_outs, wdf, test_args), WithinAbs(16.951, 0.001));
+    REQUIRE_THAT(active_rate_of_spreadPL04(test_data, test_outs, wdf, test_args), WithinAbs(14.674, 0.001));
     wdf->ws = 100;
-    REQUIRE_THAT(active_rate_of_spreadPL04(test_data, test_outs, wdf, test_args), WithinAbs(22.445, 0.001));
+    REQUIRE_THAT(active_rate_of_spreadPL04(test_data, test_outs, wdf, test_args), WithinAbs(20.168, 0.001));
 }
 
 TEST_CASE_METHOD(NativeFuelFixture, "Active rate of spread changes with temperature", "[active_rate_of_spreadPL04]")
@@ -291,17 +297,17 @@ TEST_CASE_METHOD(NativeFuelFixture, "Active rate of spread changes with temperat
     wdf->rh = 40;
     test_outs->se = 1.2;
     wdf->tmp = -10;
-    REQUIRE_THAT(active_rate_of_spreadPL04(test_data, test_outs, wdf, test_args), WithinAbs(9.521, 0.001));
+    REQUIRE_THAT(active_rate_of_spreadPL04(test_data, test_outs, wdf, test_args), WithinAbs(7.583, 0.001));
     wdf->tmp = 0;
-    REQUIRE_THAT(active_rate_of_spreadPL04(test_data, test_outs, wdf, test_args), WithinAbs(9.728, 0.001));
+    REQUIRE_THAT(active_rate_of_spreadPL04(test_data, test_outs, wdf, test_args), WithinAbs(7.748, 0.001));
     wdf->tmp = 10;
-    REQUIRE_THAT(active_rate_of_spreadPL04(test_data, test_outs, wdf, test_args), WithinAbs(9.943, 0.001));
+    REQUIRE_THAT(active_rate_of_spreadPL04(test_data, test_outs, wdf, test_args), WithinAbs(7.920, 0.001));
     wdf->tmp = 20;
-    REQUIRE_THAT(active_rate_of_spreadPL04(test_data, test_outs, wdf, test_args), WithinAbs(10.166, 0.001));
+    REQUIRE_THAT(active_rate_of_spreadPL04(test_data, test_outs, wdf, test_args), WithinAbs(8.097, 0.001));
     wdf->tmp = 30;
-    REQUIRE_THAT(active_rate_of_spreadPL04(test_data, test_outs, wdf, test_args), WithinAbs(10.397, 0.001));
+    REQUIRE_THAT(active_rate_of_spreadPL04(test_data, test_outs, wdf, test_args), WithinAbs(8.281, 0.001));
     wdf->tmp = 40;
-    REQUIRE_THAT(active_rate_of_spreadPL04(test_data, test_outs, wdf, test_args), WithinAbs(10.637, 0.001));
+    REQUIRE_THAT(active_rate_of_spreadPL04(test_data, test_outs, wdf, test_args), WithinAbs(8.472, 0.001));
 }
 
 TEST_CASE_METHOD(NativeFuelFixture, "Active rate of spread changes with humidity", "[active_rate_of_spreadPL04]")
@@ -310,11 +316,11 @@ TEST_CASE_METHOD(NativeFuelFixture, "Active rate of spread changes with humidity
     wdf->tmp = 26;
     test_outs->se = 1.2;
     wdf->rh = 5;
-    REQUIRE_THAT(active_rate_of_spreadPL04(test_data, test_outs, wdf, test_args), WithinAbs(115.518, 0.001));
+    REQUIRE_THAT(active_rate_of_spreadPL04(test_data, test_outs, wdf, test_args), WithinAbs(92.003, 0.001));
     wdf->rh = 25;
-    REQUIRE_THAT(active_rate_of_spreadPL04(test_data, test_outs, wdf, test_args), WithinAbs(36.817, 0.001));
+    REQUIRE_THAT(active_rate_of_spreadPL04(test_data, test_outs, wdf, test_args), WithinAbs(29.323, 0.001));
     wdf->rh = 45;
-    REQUIRE_THAT(active_rate_of_spreadPL04(test_data, test_outs, wdf, test_args), WithinAbs(7.823, 0.001));
+    REQUIRE_THAT(active_rate_of_spreadPL04(test_data, test_outs, wdf, test_args), WithinAbs(6.231, 0.001));
 }
 
 TEST_CASE_METHOD(NativeFuelFixture, "Test check for active fire", "[checkActive]")
