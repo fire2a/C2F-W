@@ -1,5 +1,5 @@
 # Compiler
-CXX = g++-12
+CXX ?= g++
 
 # Compiler and linker flags
 CXXFLAGS = -m64 -fPIC -fno-strict-aliasing -fexceptions -fopenmp -DNDEBUG -DIL_STD -std=c++14 -O3 -I /usr/include
