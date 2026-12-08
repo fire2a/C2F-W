@@ -293,7 +293,6 @@ Cell2Fire::Cell2Fire(arguments _args) : CSVForest(_args.InFolder + "fuels", " ")
     std::string sep = ",";
     CSVReader CSVParser(filename, sep);
 
-    std::cout << "Number of cells: " << this->nCells << std::endl;
     df = new inputs[this->nCells];
     df_ptr = &df[0];  // referencia al primer elemento de df
     this->ignProb = std::vector<float>(this->nCells, 1);
@@ -320,6 +319,7 @@ Cell2Fire::Cell2Fire(arguments _args) : CSVForest(_args.InFolder + "fuels", " ")
         std::cout << "Forest DataFrame from instance " << filename << std::endl;
         CSVParser.parseDF(df_ptr, DF, this->args_ptr, this->nCells);  // poblar df desde DF
     }
+    std::cout << "Number of cells: " << this->nCells << std::endl;
 
     // Initialize and populate relevant vectors
     this->fTypeCells = std::vector<int>(this->nCells, 1);

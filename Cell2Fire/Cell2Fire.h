@@ -30,12 +30,12 @@
 #include <vector>
 
 using namespace std;
-// Version: se puede inyectar desde el makefile con -DC2FW_VERSION_STR='"vX.Y.Z"'
+// Version: se puede inyectar desde el makefile con -DC2FW_VER_STR='"vX.Y.Z"'
 // (el makefile la deriva de `git describe` si hay tags, si no usa el default).
-#ifndef C2FW_VERSION_STR
-#define C2FW_VERSION_STR "v2.0.0"
+#ifndef C2FW_VER_STR
+#define C2FW_VER_STR "v2.0.0"
 #endif
-string C2FW_VERSION = C2FW_VERSION_STR;
+string C2FW_VERSION = C2FW_VER_STR;
 string sim_log_filename = "ignition_and_weather_log.csv";
 
 class Cell2Fire

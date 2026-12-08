@@ -56,7 +56,7 @@ VERSION ?= $(shell git describe --tags --dirty 2>/dev/null || echo v2.0.0)
 # ---------- Flags comunes ----------
 # _USE_MATH_DEFINES: sin esto M_PI no existe en MinGW ni MSVC (no es estandar C++)
 COMMON = -fno-strict-aliasing -fexceptions -DNDEBUG -DIL_STD -D_USE_MATH_DEFINES -std=c++14 \
-         -DC2FW_VERSION_STR='"$(VERSION)"'
+         -DC2FW_VER_STR='"$(VERSION)"'
 
 # =============================================================================
 # Windows (MSYS2/MinGW nativo, o cross desde Linux)

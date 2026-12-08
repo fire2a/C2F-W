@@ -63,6 +63,7 @@ foreach ($format in "asc", "tif") {
         (Get-Content $logFile) -replace '\\', '/' | Set-Content $logFile
         (Get-Content $logFile | Select-String -pattern 'version:' -notmatch) | Set-Content $logFile
         (Get-Content $logFile | Select-String -pattern 'TIFFReadDirectory' -notmatch) | Set-Content $logFile
+        (Get-Content $logFile | Select-String -pattern 'AVISO:' -notmatch) | Set-Content $logFile
         (Get-Content "$outputDir/ignition_and_weather_log.csv") -replace '\\', '/' | Set-Content "$outputDir/ignition_and_weather_log.csv"
     }
 }
