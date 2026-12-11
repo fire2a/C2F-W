@@ -217,7 +217,11 @@ If you use this software, please cite the extensions paper and the original Cell
 > Carrasco-Barra, J., et al. (2026). *New extensions of Cell2Fire software for fire risk analysis and evaluation in
 > Chilean forests.* Environmental Modelling & Software, 203, 107009. https://doi.org/10.1016/j.envsoft.2025.107009
 
-> Pais, C., Carrasco, J., Martell, D.L., Weintraub, A., Woodruff, D.L. (2021). *Cell2Fire: A Cell-Based Forest Fire
+> González-Olabarría, J.R., Carrasco-Barra, J., Pais, C., Garcia-Gonzalo, J., Palacios-Meneses, D., Mahaluf-Recasens, R., &
+> Weintraub, A. (2023). *A fire spread simulator to support tactical management decisions for Mediterranean landscapes.*
+> Frontiers in Forests and Global Change, 6, 1071484. https://doi.org/10.3389/ffgc.2023.1071484
+
+> Pais, C., Carrasco-Barra, J., Martell, D.L., Weintraub, A., Woodruff, D.L. (2021). *Cell2Fire: A Cell-Based Forest Fire
 > Growth Model to Support Strategic Landscape Management Planning.* Frontiers in Forests and Global Change, 4, 692706.
 > https://doi.org/10.3389/ffgc.2021.692706
 
@@ -225,33 +229,26 @@ If you use this software, please cite the extensions paper and the original Cell
 
 Cell2Fire / C2F-W has been used in a range of fire-management and landscape-planning studies:
 
-> González-Olabarría, J.R., Carrasco, J., Pais, C., Garcia-Gonzalo, J., Palacios-Meneses, D., Mahaluf-Recasens, R., &
-> Weintraub, A. (2023). *A fire spread simulator to support tactical management decisions for Mediterranean landscapes.*
-> Frontiers in Forests and Global Change, 6, 1071484. https://doi.org/10.3389/ffgc.2023.1071484
+> Carrasco-Barra, J., Gonzalez-Olabarria, J.R., Palacios, D., Mahaluf, R., Garcia-Gonzalo, J., & Weintraub, A. (2025).
+> *Multicriteria Firebreak Planning for Protecting Ecological and Cultural Values under Wildfire Risk: A Case Study in
+> Catalonia.* Environmental and Sustainability Indicators, 100956. https://doi.org/10.1016/j.indic.2025.100956
+
+> Carrasco-Barra, J., Mahaluf, R., Lisón, F., Pais, C., Miranda, A., de la Barra, F., & Weintraub, A. (2023). *A firebreak
+> placement model for optimizing biodiversity protection at landscape scale.* Journal of Environmental Management, 342,
+> 118087. https://doi.org/10.1016/j.jenvman.2023.118087
 
 > Ulloa-Fierro, F., Álvarez-Miranda, E., Salgado-Rojas, J., González-Olabarría, J.R., Garcia-Gonzalo, J.,
 > Matus-Olivares, C., & Carrasco-Barra, J. (2026). *A Bayesian-optimised network interdiction heuristic for firebreak
 > placement under stochastic wildfire spread.* Ecological Informatics, 104104. https://doi.org/10.1016/j.ecoinf.2026.104104
 
-> Carrasco-Barra, J., Gonzalez-Olabarria, J.R., Palacios, D., Mahaluf, R., Garcia-Gonzalo, J., & Weintraub, A. (2025).
-> *Multicriteria Firebreak Planning for Protecting Ecological and Cultural Values under Wildfire Risk: A Case Study in
-> Catalonia.* Environmental and Sustainability Indicators, 100956. https://doi.org/10.1016/j.indic.2025.100956
-
 > Murray, L., Castillo, T., de Diego, I.M., Weber, R., González, J.R., García-Gonzalo, J., & Carrasco-Barra, J. (2025).
 > *Deep reinforcement learning for optimal firebreak placement in forest fire prevention.* Applied Soft Computing,
 > 113043. https://doi.org/10.1016/j.asoc.2025.113043
 
-> Carrasco, J., Mahaluf, R., Lisón, F., Pais, C., Miranda, A., de la Barra, F., & Weintraub, A. (2023). *A firebreak
-> placement model for optimizing biodiversity protection at landscape scale.* Journal of Environmental Management, 342,
-> 118087. https://doi.org/10.1016/j.jenvman.2023.118087
-
-> Pais, C., Carrasco, J., Moudio, P.E., & Shen, Z.J.M. (2021). *Downstream protection value: Detecting critical zones for
+> Pais, C., Carrasco-Barra, J., Moudio, P.E., & Shen, Z.J.M. (2021). *Downstream protection value: Detecting critical zones for
 > effective fuel-treatment under wildfire risk.* Computers & Operations Research, 131, 105252.
 > https://doi.org/10.1016/j.cor.2021.105252
 
-> Carrasco, J., Pais, C., Soto, F., Palacios, D., Mahaluf, R., de la Barra, F., & Weintraub, A. (2023). *C2F K: An
-> Open-Source Wildfire Simulator Based on Cell2Fire and the Chilean KITRAL System.* SSRN 4384499.
-> https://dx.doi.org/10.2139/ssrn.4384499
 
 # Acknowledgements
 
