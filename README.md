@@ -19,11 +19,13 @@
 
 ### Lead developer & maintainer
 
-**Cell2Fire-W (C2F-W) is developed and maintained by [Dr. Jaime Carrasco-Barra](https://github.com/jaimecarrasco)**
-— Universidad Tecnológica Metropolitana (UTEM) and Instituto Sistemas Complejos de Ingeniería (ISCI), Chile.
-C2F-W is the actively developed member of the Cell2Fire simulator family. It is built on the original
-[Cell2Fire](https://github.com/cell2fire/Cell2Fire) model by Cristóbal Pais, Jaime Carrasco, David L. Martell,
-Andrés Weintraub, [David L. Woodruff](https://github.com/DLWoodruff), et al. See [Authors](#authors--contributing).
+**Cell2Fire-W (C2F-W) is developed and maintained by [Dr. Jaime Carrasco-Barra](https://github.com/jaimecarrasco)** — Universidad Tecnológica Metropolitana (UTEM) and Instituto Sistemas Complejos de Ingeniería (ISCI), Chile.
+
+C2F-W is the actively developed member of the Cell2Fire simulator family. It builds on the original [Cell2Fire](https://github.com/cell2fire/Cell2Fire) model by Cristóbal Pais, Jaime Carrasco, David L. Martell, Andrés Weintraub, [David L. Woodruff](https://github.com/DLWoodruff), et al.
+
+**Scientific collaborators:** José Ramón González-Olabarría and Jordi García-Gonzalo — Forest Science and Technology Centre of Catalonia (CTFC), Spain; Miguel Castillo — Laboratorio de Incendios Forestales, Facultad de Ciencias Forestales y de la Conservación de la Naturaleza, Universidad de Chile; and Horacio Gilabert — Facultad de Agronomía e Ingeniería Forestal, Pontificia Universidad Católica de Chile.
+
+See [Authors & contributing](#authors--contributing).
 
 ## Fire models
 
