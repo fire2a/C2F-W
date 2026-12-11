@@ -23,7 +23,7 @@
 
 C2F-W is the actively developed member of the Cell2Fire simulator family. It builds on the original [Cell2Fire](https://github.com/cell2fire/Cell2Fire) model by Cristóbal Pais, Jaime Carrasco, David L. Martell, Andrés Weintraub, [David L. Woodruff](https://github.com/DLWoodruff), et al.
 
-**Scientific collaborators:** José Ramón González-Olabarría and Jordi García-Gonzalo — [Forest Science and Technology Centre of Catalonia (CTFC), Spain](https://www.ctfc.cat/en/personal24_lindet.php?id=19); Miguel Castillo — Laboratorio de Incendios Forestales, Facultad de Ciencias Forestales y de la Conservación de la Naturaleza, Universidad de Chile; and Horacio Gilabert — Facultad de Agronomía e Ingeniería Forestal, Pontificia Universidad Católica de Chile.
+**Scientific collaborators:** José Ramón González-Olabarría and Jordi García-Gonzalo — [Forest Science and Technology Centre of Catalonia (CTFC), Spain](https://www.ctfc.cat/en/personal24_lindet.php?id=19); Miguel Castillo — [Laboratorio de Incendios Forestales, Facultad de Ciencias Forestales y de la Conservación de la Naturaleza, Universidad de Chile](https://forestal.uchile.cl/investigacion/Programas-y-laboratorios/laboratorio-de-incendios-forestales/equipo-de-investigacion); and Horacio Gilabert — [Facultad de Agronomía e Ingeniería Forestal, Pontificia Universidad Católica de Chile](https://agronomia.uc.cl/academico/horacio-gilabert/).
 
 See [Authors & contributing](#authors--contributing).
 
