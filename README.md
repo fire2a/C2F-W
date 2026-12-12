@@ -15,7 +15,9 @@
 > See [Scientific highlights](#scientific-highlights-2026).
 
 <p align="center">
-  <img width="629" height="609" alt="simulacion_con_breaching_loop" src="https://github.com/user-attachments/assets/62cf1db6-9142-410d-8417-823a797d8995" />
+
+  <img width="990" height="722" alt="comparacion_breaching_loop" src="https://github.com/user-attachments/assets/9adacb99-7738-434c-8fae-9fe65db428b1" />
+  
   <img src="output/example-scar.png" alt="Cell2Fire-W: simulated fire, its scar and the growth propagation tree" width="640">
 </p>
 
