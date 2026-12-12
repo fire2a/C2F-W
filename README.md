@@ -14,10 +14,8 @@
 > (rivers / roads / firebreaks) with breaching and spotting, and a `--skip-data` memory optimization.
 > See [Scientific highlights](#scientific-highlights-2026).
 
-<img width="629" height="609" alt="simulacion_con_breaching_github" src="https://github.com/user-attachments/assets/6d48102c-0384-42fb-ba8e-ceef50056324" />
-
-
 <p align="center">
+  <img width="629" height="609" alt="simulacion_con_breaching_github" src="https://github.com/user-attachments/assets/6d48102c-0384-42fb-ba8e-ceef50056324" />
   <img src="output/example-scar.png" alt="Cell2Fire-W: simulated fire, its scar and the growth propagation tree" width="640">
 </p>
 
